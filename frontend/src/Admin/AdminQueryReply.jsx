@@ -65,7 +65,7 @@ const AdminQueryReply = () => {
               label="From"
               id="fullWidth"
               sx={{ marginBottom: "10px" }}
-              value={"dkexpress06@gmail.com"}
+              value={"avinashdevloper13@gmail.com"}
             />
             <TextField
               fullWidth

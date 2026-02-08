@@ -2,21 +2,14 @@ const AdminProductCollection = require("../models/AdminProduct");
 const QueryCollections = require("../models/Query");
 const nodemailer = require("nodemailer");
 
+/* ================= ADD PRODUCT ================= */
 const adminproducts = async (req, res) => {
   try {
-    const PImage = req.file.filename;
+    const PImage = req.file?.filename;
     const { Title, Desc, Price, Rating, Size, BestSeller } = req.body;
 
-    if (
-      !Title ||
-      !Desc ||
-      !Price ||
-      !Rating ||
-      !Size ||
-      !BestSeller ||
-      !PImage
-    ) {
-      res.status(400).json({ message: "All fields are required 🫤" });
+    if (!Title || !Desc || !Price || !Rating || !Size || !BestSeller || !PImage) {
+      return res.status(400).json({ message: "All fields are required 🫤" });
     }
 
     const record = new AdminProductCollection({
@@ -28,46 +21,52 @@ const adminproducts = async (req, res) => {
       ProductBestSeller: JSON.parse(BestSeller),
       ProductImage: PImage,
     });
+
     await record.save();
     res.status(200).json({ message: "Successfully Insert Product 😍" });
   } catch (error) {
+    console.error(error);
     res.status(500).json({ message: "Internal Server Error 🫤" });
   }
 };
 
+/* ================= GET ALL PRODUCTS ================= */
 const adminAllProducts = async (req, res) => {
   try {
     const record = await AdminProductCollection.find().sort({ _id: -1 });
     res.status(200).json(record);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Internal Server Error 🫤" });
   }
 };
 
+/* ================= DELETE PRODUCT ================= */
 const adminProductDelete = async (req, res) => {
   try {
     const id = req.params.abc;
     await AdminProductCollection.findByIdAndDelete(id);
     res.status(200).json({ message: "Successfully Delete 😉" });
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Internal Server Error 🫤" });
   }
 };
 
+/* ================= SINGLE PRODUCT ================= */
 const adminSingleProduct = async (req, res) => {
   try {
     const id = req.params.abc;
     const record = await AdminProductCollection.findById(id);
     res.status(200).json(record);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Internal Server Error 🫤" });
   }
 };
 
+/* ================= UPDATE PRODUCT ================= */
 const adminNewProductUpdate = async (req, res) => {
   try {
-    const { Title, Desc, Price, Rating, Size, BestSeller, PStatus } = req.body;
     const id = req.params.abc;
+    const { Title, Desc, Price, Rating, Size, BestSeller, PStatus } = req.body;
 
     await AdminProductCollection.findByIdAndUpdate(id, {
       ProductName: Title,
@@ -80,60 +79,66 @@ const adminNewProductUpdate = async (req, res) => {
     });
 
     res.status(200).json({ message: "Successfully Update ✔️" });
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Internal Server Error 🫤" });
   }
 };
 
+/* ================= ADMIN QUERY DATA ================= */
 const QueryAdminData = async (req, res) => {
   try {
-    const queryData = await QueryCollections.find();
+    const queryData = await QueryCollections.find().sort({ _id: -1 });
     res.status(200).json(queryData);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Internal Server Error 🫤" });
   }
 };
 
+/* ================= DELETE QUERY ================= */
 const queryDelete = async (req, res) => {
   try {
     const id = req.params.abc;
     await QueryCollections.findByIdAndDelete(id);
     res.status(200).json({ message: "Successfully Delete 👍" });
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Internal Server Error 🫤" });
   }
 };
 
+/* ================= SINGLE QUERY ================= */
 const userQueryData = async (req, res) => {
   try {
     const id = req.params.abc;
     const data = await QueryCollections.findById(id);
     res.status(200).json(data);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Internal Server Error 🫤" });
   }
 };
 
+/* ================= SEND MAIL REPLY ================= */
 const usermailReply = async (req, res) => {
   try {
     const { to, sub, mailBody } = req.body;
     const id = req.params.abc;
+
+    if (!to || !sub || !mailBody) {
+      return res.status(400).json({ message: "All fields required" });
+    }
+
     const transporter = nodemailer.createTransport({
-      host: "smtp.gmail.com",
-      port: 587,
-      secure: false, // true for 465, false for other ports
+      service: "gmail",
       auth: {
-        user: "dkexpress06@gmail.com",
-        pass: "isrluqaunwephlts",
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
       },
     });
 
-    const info = transporter.sendMail({
-      from: '"OnlineShop" <dkexpress06@gmail.com>',
-      to: to,
+    await transporter.sendMail({
+      from: `"OnlineShop" <${process.env.EMAIL_USER}>`,
+      to,
       subject: sub,
-      text: mailBody, // plain‑text body
-      html: mailBody, // HTML body
+      html: `<p>${mailBody}</p>`,
     });
 
     await QueryCollections.findByIdAndUpdate(id, {
@@ -142,7 +147,8 @@ const usermailReply = async (req, res) => {
 
     res.status(200).json({ message: "Successfully Reply 😉" });
   } catch (error) {
-    res.status(500).json({ message: "Internal Server Error 🫤" });
+    console.error("Mail Error:", error.message);
+    res.status(500).json({ message: "Mail sending failed ❌" });
   }
 };
 
