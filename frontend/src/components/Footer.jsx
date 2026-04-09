@@ -28,7 +28,7 @@ const Footer = () => {
           </p>
           <ul className="flex flex-col gap-1">
             <li>+1404-567889</li>
-            <li>devanshu@gmail.com</li>
+            <li>itsavinash0@gmail.com</li>
           </ul>
         </div>
       </div>

@@ -4,96 +4,134 @@ import { Link, useNavigate } from "react-router-dom";
 
 const Collection = () => {
   const [collection, setCollection] = useState([]);
-
+  const [sorted, setSorted] = useState([]);
+  const [sortBy, setSortBy] = useState("default");
   const navigate = useNavigate();
 
   useEffect(() => {
-    let token = localStorage.getItem("token");
-    // console.log(token);
-
+    const token = localStorage.getItem("token");
     fetch("/api/frotendproducts", {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${token ?? "undefined"}`,
+        Authorization: `Bearer ${token ?? ""}`,
       },
     })
-      .then((res) => {
-        return res.json();
-      })
+      .then((res) => res.json())
       .then((result) => {
-        console.log(result);
-        setCollection(result.data);
-
-        if (result.message === "Successfully Send") {
-          navigate("/collection");
-        } else if (result.message === "No token provided") {
-          navigate("/");
-        } else if (result.message === "Invalid token or expired token") {
+        const data = result.data || [];
+        setCollection(data);
+        setSorted(data);
+        if (result.message === "No token provided") navigate("/");
+        else if (result.message === "Invalid token or expired token")
           toast.error(result.message);
-        }
-      });
-  }, []);
+      })
+      .catch((err) => console.log(err));
+  }, [navigate]);
+
+  useEffect(() => {
+    let list = [...collection];
+    if (sortBy === "price-asc") list.sort((a, b) => a.ProductPrice - b.ProductPrice);
+    if (sortBy === "price-desc") list.sort((a, b) => b.ProductPrice - a.ProductPrice);
+    if (sortBy === "name") list.sort((a, b) => a.ProductName.localeCompare(b.ProductName));
+    setSorted(list);
+  }, [sortBy, collection]);
 
   return (
-    <div>
-      <div>
-        <div class="min-h-screen bg-gray-100 p-6">
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-            {/* <!-- 🔹 Left Sidebar: Filters --> */}
-            <div class="md:col-span-1 bg-white p-4 rounded-xl shadow">
-              <h2 class="text-xl font-semibold mb-4">Filters</h2>
+    <div style={{ fontFamily: "'DM Sans', sans-serif", background: "#f9f8f6", minHeight: "100vh" }}>
 
-              {/* <!-- Category Filter --> */}
-              <div class="mb-4">
-                <h3 class="font-medium mb-2">Category</h3>
-                <ul class="space-y-1">
-                  <li>
-                    <input type="checkbox" id="tshirt" class="mr-2" />
-                    Men
-                  </li>
-                  <li>
-                    <input type="checkbox" id="hoodie" class="mr-2" />
-                    Women
-                  </li>
-                  <li>
-                    <input type="checkbox" id="jeans" class="mr-2" />
-                    Kids
-                  </li>
-                  <li>
-                    <input type="checkbox" id="jeans" class="mr-2" />
-                    Electronic
-                  </li>
-                </ul>
-              </div>
-
-              <button class="bg-blue-600 text-white px-4 py-2 rounded w-full mt-4">
-                Apply Filters
-              </button>
-            </div>
-
-            {/* <!-- 🔸 Right Side: Product Grid --> */}
-            <div class="md:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {/* <!-- Product Card --> */}
-              {collection.map((product) => (
-                <Link to={`/singlecollection/${product._id}`}>
-                  <div class="bg-white rounded-xl shadow p-4">
-                    <img
-                      src={`/uploads/${product.ProductImage}`}
-                      alt="Product"
-                      class="w-full h-auto object-fill rounded-md mb-3"
-                    />
-                    <h3 class="text-lg font-semibold">{product.ProductName}</h3>
-                    <p class="text-gray-600">{product.ProductDescription}</p>
-                    <p class="text-blue-600 font-bold mt-2">
-                      ₹ {product.ProductPrice}
-                    </p>
-                  </div>
-                </Link>
-              ))}
-            </div>
+      {/* Hero Header */}
+      <div style={{ padding: "3rem 2rem 2rem", borderBottom: "0.5px solid #e0dfd8" }}>
+        <p style={{ fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "#999", marginBottom: 10 }}>
+          New Season · 2026
+        </p>
+        <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(2rem, 5vw, 2.8rem)", fontWeight: 700, lineHeight: 1.1 }}>
+          The Best <em style={{ fontWeight: 400 }}>Collection</em>
+        </h1>
+        <div style={{ display: "flex", alignItems: "center", gap: 20, marginTop: 16 }}>
+          <span style={{ fontSize: 13, color: "#888" }}>{sorted.length} items</span>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#888" }}>
+            Sort by
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              style={{ border: "0.5px solid #ddd", background: "#fff", fontSize: 13, padding: "4px 8px", borderRadius: 6, cursor: "pointer" }}
+            >
+              <option value="default">Featured</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
+              <option value="name">Name</option>
+            </select>
           </div>
         </div>
+      </div>
+
+      {/* Product Grid */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
+          gap: "1px",
+          background: "#e0dfd8",
+          padding: "1px",
+        }}
+      >
+        {sorted.length === 0 ? (
+          <p style={{ padding: "4rem 2rem", color: "#aaa", fontSize: 14 }}>No products found.</p>
+        ) : (
+          sorted.map((product) => (
+            <Link
+              key={product._id}
+              to={`/singlecollection/${product._id}`}
+              style={{ textDecoration: "none", color: "inherit", display: "block", background: "#fff" }}
+            >
+              {/* Image */}
+              <div style={{ aspectRatio: "3/4", overflow: "hidden", background: "#f3f2ee" }}>
+                <img
+                  src={product.ProductImage ? `/uploads/${product.ProductImage}` : "/placeholder.png"}
+                  alt={product.ProductName}
+                  style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                />
+              </div>
+
+              {/* Info */}
+              <div style={{ padding: "1rem 1.25rem 1.25rem" }}>
+                <h3
+                  style={{
+                    fontFamily: "'Playfair Display', serif",
+                    fontSize: "1rem",
+                    fontWeight: 700,
+                    marginBottom: 4,
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                  }}
+                >
+                  {product.ProductName}
+                </h3>
+                <p
+                  style={{
+                    fontSize: 12,
+                    color: "#777",
+                    lineHeight: 1.5,
+                    marginBottom: 10,
+                    display: "-webkit-box",
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: "vertical",
+                    overflow: "hidden",
+                  }}
+                >
+                  {product.ProductDescription}
+                </p>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span style={{ fontSize: 15, fontWeight: 500 }}>
+                    ₹ {Number(product.ProductPrice).toLocaleString("en-IN")}
+                  </span>
+                </div>
+              </div>
+            </Link>
+          ))
+        )}
       </div>
     </div>
   );

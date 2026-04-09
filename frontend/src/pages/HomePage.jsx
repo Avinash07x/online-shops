@@ -1,10 +1,9 @@
-import React from "react";
+import React, { useEffect } from "react";
 import Hero from "../components/Hero";
 import Policy from "../components/Policy";
 import Query from "../components/Query";
 import Latest from "./Latest";
 import BestSeller from "./BestSeller";
-import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 
@@ -12,26 +11,46 @@ const HomePage = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    let token = localStorage.getItem("token");
-    // console.log(token);
+    const token = localStorage.getItem("token");
+
+    // 🔴 अगर token ही नहीं है → direct redirect
+    if (!token) {
+      navigate("/");
+      return;
+    }
 
     fetch("/api/homepage", {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${token ?? "undefined"}`,
+        Authorization: `Bearer ${token}`, // ✅ FIXED
       },
     })
-      .then((res) => {
-        return res.json();
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          throw new Error(data.message || "Unauthorized");
+        }
+
+        return data;
       })
       .then((result) => {
         if (result.message === "Successfully") {
           navigate("/home");
-        } else if (result.message === "No token provided") {
+        }
+      })
+      .catch((error) => {
+        console.log("Error:", error.message);
+
+        if (
+          error.message === "No token provided" ||
+          error.message === "Invalid token or expired token"
+        ) {
+          localStorage.removeItem("token"); // 🔥 important
           navigate("/");
-        } else if (result.message === "Invalid token or expired token") {
-          toast.error(result.message);
+        } else {
+          toast.error(error.message);
         }
       });
   }, [navigate]);

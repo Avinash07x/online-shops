@@ -1,26 +1,46 @@
 const express = require("express");
 const dotenv = require("dotenv");
-dotenv.config();
-const app = express();
-const apiRouter = require("./router/api");
-const path = require("path");
-const bodyParser = require("body-parser");
 const mongoose = require("mongoose");
 const cors = require("cors");
+const path = require("path");
+
+dotenv.config();
+
+const app = express();
+
+// ✅ middleware
 app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// ✅ DB
 mongoose
   .connect(process.env.DB_STRING)
-  .then(() => {
-    console.log("Successfully Connect DB ");
-  })
-  .catch((error) => {
-    console.log(error);
-  });
+  .then(() => console.log("✅ DB Connected"))
+  .catch((err) => console.log(err));
 
-app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: false }));
+// ✅ routes
+const apiRouter = require("./router/api");
 app.use("/api", apiRouter);
-app.use("/uploads", express.static(path.join(__dirname, "/public/uploads")));
-app.listen(process.env.PORT, () => {
-  console.log(`Running On port :- ${process.env.PORT}`);
+
+// ✅ STATIC FOLDER (MOST IMPORTANT 🔥)
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
+// ✅ test route
+app.get("/", (req, res) => {
+  res.send("Server Running 🚀");
+});
+
+// ✅ error handler
+app.use((err, req, res, next) => {
+  res.status(500).json({
+    success: false,
+    message: err.message,
+  });
+});
+
+// ✅ start
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+  console.log(`🚀 http://localhost:${PORT}`);
 });

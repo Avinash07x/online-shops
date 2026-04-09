@@ -5,138 +5,161 @@ import { Link } from "react-router-dom";
 
 const AdminProduct = () => {
   const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
+  // ✅ Fetch Products
   useEffect(() => {
     fetch("/api/adminallproducts")
-      .then((res) => {
-        return res.json();
-      })
+      .then((res) => res.json())
       .then((result) => {
-        setProducts(result);
-        console.log(result);
+        setProducts(result || []);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.log(err);
+        setLoading(false);
       });
-  }, [products]);
+  }, []);
 
+  // ✅ Delete Product
   function handleDelete(id) {
+    if (!window.confirm("Are you sure you want to delete this product?")) return;
+
     fetch(`/api/adminproductdelete/${id}`, {
       method: "DELETE",
     })
-      .then((res) => {
-        return res.json();
+      .then((res) => res.json())
+      .then(() => {
+        setProducts((prev) => prev.filter((item) => item._id !== id));
       })
-      .then((result) => {
-        console.log(result);
-      });
+      .catch((err) => console.log(err));
   }
 
   return (
-    <div>
-      <div className="flex flex-col items-center justify-center gap-3 w-auto mt-5">
-        <Left />
-        {/* Right */}
-        <div className="w-11/12 ">
-          <h1 className="text-4xl font-bold text-sky-600 my-4">
-            Product Management👤
-          </h1>
-          <Link to={"/addadminproducts"}>
-            <Button variant="contained" color="warning">
-              Add Product Here ..😍
-            </Button>
-          </Link>
+    <div className="flex flex-col items-center gap-3 w-auto mt-5">
+      <Left />
 
-          <div className="relative overflow-x-auto shadow-md sm:rounded-lg w-full my-8">
-            {products.length === 0 ? (
-              <div className="bg-slate-300 p-4">
-                <h1 className="text-center text-3xl font-bold">
-                  No Products Here..🫤
-                </h1>
-              </div>
-            ) : (
-              <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
-                <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                  <tr>
-                    <th scope="col" className="px-6 py-3">
-                      Product Image
-                    </th>
-                    <th scope="col" className="px-6 py-3">
-                      Product Name
-                    </th>
-                    <th scope="col" className="px-6 py-3">
-                      Product Desc
-                    </th>
-                    <th scope="col" className="px-6 py-3">
-                      Product Price
-                    </th>
-                    <th scope="col" className="px-6 py-3">
-                      Product Rating
-                    </th>
-                    <th scope="col" className="px-6 py-3">
-                      Product Status
-                    </th>
+      {/* Right */}
+      <div className="w-11/12">
+        <h1 className="text-4xl font-bold text-sky-600 my-4">
+          Product Management👤
+        </h1>
 
-                    <th scope="col" className="px-6 py-3">
-                      BestSeller
-                    </th>
-                    <th scope="col" className="px-6 py-3">
-                      Action-1
-                    </th>
-                    <th scope="col" className="px-6 py-3">
-                      Action-2
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {products.map((item) => (
-                    <tr className="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600">
-                      <td className="p-4">
-                        <img
-                          src={`/uploads/${item.ProductImage}`}
-                          className="w-16 md:w-32 max-w-full max-h-full"
-                          alt="Apple Watch"
-                        />
-                      </td>
-                      <td className="px-6 py-4 font-semibold text-gray-900 dark:text-white">
-                        {item.ProductName}
-                      </td>
-                      <td className="px-6 py-4 font-semibold text-gray-900 dark:text-white">
-                        {item.ProductDescription}
-                      </td>
-                      <td className="px-6 py-4 font-semibold text-gray-900 dark:text-white">
-                        {item.ProductPrice} ₹
-                      </td>
-                      <td className="px-6 py-4 font-semibold text-gray-900 dark:text-white">
-                        {item.ProductRating}
-                      </td>
-                      <td className="px-6 py-4 font-semibold text-gray-900 dark:text-white">
-                        {item.ProductStatus}
-                      </td>
-                      <td className="px-6 py-4 font-semibold text-gray-900 dark:text-white">
-                        {item.ProductBestSeller ? "Yes" : "No"}
-                      </td>
-                      <td className="px-6 py-4 font-semibold text-gray-900 dark:text-white">
-                        <Link to={`/adminproductupdate/${item._id}`}>
-                          <Button variant="contained" color="success">
-                            Update
-                          </Button>
-                        </Link>
-                      </td>
-                      <td className="px-6 py-4 font-semibold text-gray-900 dark:text-white">
-                        <Button
-                          variant="contained"
-                          color="error"
-                          onClick={() => {
-                            handleDelete(item._id);
-                          }}
-                        >
-                          Delete
+        <Link to={"/addadminproducts"}>
+          <Button variant="contained" color="warning">
+            Add Product Here ..😍
+          </Button>
+        </Link>
+
+        <div className="relative overflow-x-auto shadow-md sm:rounded-lg w-full my-8">
+          
+          {/* 🔄 Loading */}
+          {loading ? (
+            <div className="p-6 text-center text-xl font-semibold">
+              Loading products...
+            </div>
+          ) : products.length === 0 ? (
+            <div className="bg-slate-300 p-4">
+              <h1 className="text-center text-3xl font-bold">
+                No Products Here..🫤
+              </h1>
+            </div>
+          ) : (
+            <table className="w-full text-sm text-left text-gray-500">
+              
+              {/* Header */}
+              <thead className="text-xs text-gray-700 uppercase bg-gray-50">
+                <tr>
+                  <th className="px-6 py-3">Image</th>
+                  <th className="px-6 py-3">Name</th>
+                  <th className="px-6 py-3">Description</th>
+                  <th className="px-6 py-3">Price</th>
+                  <th className="px-6 py-3">Rating</th>
+                  <th className="px-6 py-3">Status</th>
+                  <th className="px-6 py-3">BestSeller</th>
+                  <th className="px-6 py-3">Update</th>
+                  <th className="px-6 py-3">Delete</th>
+                </tr>
+              </thead>
+
+              {/* Body */}
+              <tbody>
+                {products.map((item) => (
+                  <tr
+                    key={item._id} // ✅ KEY FIX
+                    className="bg-white border-b hover:bg-gray-50"
+                  >
+                    {/* Image */}
+                    <td className="p-4">
+                      <img
+                        src={
+                          item?.ProductImage
+                            ? `/uploads/${item.ProductImage}`
+                            : "/placeholder.png"
+                        }
+                        alt="Product"
+                        className="w-16 md:w-24 rounded"
+                        onError={(e) =>
+                          (e.target.src = "/placeholder.png")
+                        }
+                      />
+                    </td>
+
+                    {/* Name */}
+                    <td className="px-6 py-4 font-semibold text-gray-900">
+                      {item.ProductName}
+                    </td>
+
+                    {/* Description */}
+                    <td className="px-6 py-4">
+                      {item.ProductDescription}
+                    </td>
+
+                    {/* Price */}
+                    <td className="px-6 py-4">
+                      ₹ {item.ProductPrice}
+                    </td>
+
+                    {/* Rating */}
+                    <td className="px-6 py-4">
+                      {item.ProductRating}
+                    </td>
+
+                    {/* Status */}
+                    <td className="px-6 py-4">
+                      {item.ProductStatus}
+                    </td>
+
+                    {/* BestSeller */}
+                    <td className="px-6 py-4">
+                      {item.ProductBestSeller ? "Yes" : "No"}
+                    </td>
+
+                    {/* Update */}
+                    <td className="px-6 py-4">
+                      <Link to={`/adminproductupdate/${item._id}`}>
+                        <Button variant="contained" color="success">
+                          Update
                         </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
+                      </Link>
+                    </td>
+
+                    {/* Delete */}
+                    <td className="px-6 py-4">
+                      <Button
+                        variant="contained"
+                        color="error"
+                        onClick={() => handleDelete(item._id)}
+                      >
+                        Delete
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+
+            </table>
+          )}
         </div>
       </div>
     </div>

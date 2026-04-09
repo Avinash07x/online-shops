@@ -12,6 +12,7 @@ export default defineConfig({
       "/uploads": {
         target: "http://localhost:5000",
         changeOrigin: true,
+        rewrite: (path) => path, // ✅ ensure correct path pass ho
       },
     },
   },

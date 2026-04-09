@@ -2,6 +2,24 @@ const AdminProductCollection = require("../models/AdminProduct");
 const QueryCollections = require("../models/Query");
 const nodemailer = require("nodemailer");
 
+/* ================= MAIL TRANSPORTER ================= */
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS,
+  },
+});
+
+/* ================= VERIFY SMTP ================= */
+transporter.verify((err, success) => {
+  if (err) {
+    console.log("SMTP ERROR ❌:", err);
+  } else {
+    console.log("SMTP READY ✅");
+  }
+});
+
 /* ================= ADD PRODUCT ================= */
 const adminproducts = async (req, res) => {
   try {
@@ -15,8 +33,8 @@ const adminproducts = async (req, res) => {
     const record = new AdminProductCollection({
       ProductName: Title,
       ProductDescription: Desc,
-      ProductPrice: parseFloat(Price),
-      ProductRating: parseFloat(Rating),
+      ProductPrice: Number(Price),
+      ProductRating: Number(Rating),
       ProductSizes: Size,
       ProductBestSeller: JSON.parse(BestSeller),
       ProductImage: PImage,
@@ -35,7 +53,7 @@ const adminAllProducts = async (req, res) => {
   try {
     const record = await AdminProductCollection.find().sort({ _id: -1 });
     res.status(200).json(record);
-  } catch {
+  } catch (error) {
     res.status(500).json({ message: "Internal Server Error 🫤" });
   }
 };
@@ -46,7 +64,7 @@ const adminProductDelete = async (req, res) => {
     const id = req.params.abc;
     await AdminProductCollection.findByIdAndDelete(id);
     res.status(200).json({ message: "Successfully Delete 😉" });
-  } catch {
+  } catch (error) {
     res.status(500).json({ message: "Internal Server Error 🫤" });
   }
 };
@@ -57,7 +75,7 @@ const adminSingleProduct = async (req, res) => {
     const id = req.params.abc;
     const record = await AdminProductCollection.findById(id);
     res.status(200).json(record);
-  } catch {
+  } catch (error) {
     res.status(500).json({ message: "Internal Server Error 🫤" });
   }
 };
@@ -71,15 +89,15 @@ const adminNewProductUpdate = async (req, res) => {
     await AdminProductCollection.findByIdAndUpdate(id, {
       ProductName: Title,
       ProductDescription: Desc,
-      ProductPrice: Price,
-      ProductRating: Rating,
+      ProductPrice: Number(Price),
+      ProductRating: Number(Rating),
       ProductSizes: Size,
       ProductBestSeller: BestSeller,
       ProductStatus: PStatus,
     });
 
     res.status(200).json({ message: "Successfully Update ✔️" });
-  } catch {
+  } catch (error) {
     res.status(500).json({ message: "Internal Server Error 🫤" });
   }
 };
@@ -89,7 +107,7 @@ const QueryAdminData = async (req, res) => {
   try {
     const queryData = await QueryCollections.find().sort({ _id: -1 });
     res.status(200).json(queryData);
-  } catch {
+  } catch (error) {
     res.status(500).json({ message: "Internal Server Error 🫤" });
   }
 };
@@ -100,7 +118,7 @@ const queryDelete = async (req, res) => {
     const id = req.params.abc;
     await QueryCollections.findByIdAndDelete(id);
     res.status(200).json({ message: "Successfully Delete 👍" });
-  } catch {
+  } catch (error) {
     res.status(500).json({ message: "Internal Server Error 🫤" });
   }
 };
@@ -111,7 +129,7 @@ const userQueryData = async (req, res) => {
     const id = req.params.abc;
     const data = await QueryCollections.findById(id);
     res.status(200).json(data);
-  } catch {
+  } catch (error) {
     res.status(500).json({ message: "Internal Server Error 🫤" });
   }
 };
@@ -120,35 +138,39 @@ const userQueryData = async (req, res) => {
 const usermailReply = async (req, res) => {
   try {
     const { to, sub, mailBody } = req.body;
-    const id = req.params.abc;
+    const id = req.params.id; // ✅ FIXED
 
     if (!to || !sub || !mailBody) {
       return res.status(400).json({ message: "All fields required" });
     }
 
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
-      },
-    });
+    console.log("Sending mail to:", to);
+    console.log("ID:", id);
 
-    await transporter.sendMail({
+    const info = await transporter.sendMail({
       from: `"OnlineShop" <${process.env.EMAIL_USER}>`,
       to,
       subject: sub,
       html: `<p>${mailBody}</p>`,
     });
 
-    await QueryCollections.findByIdAndUpdate(id, {
-      QueryStatus: "Read",
-    });
+    console.log("Mail Sent:", info.response);
 
-    res.status(200).json({ message: "Successfully Reply 😉" });
+    // ✅ SAFE UPDATE
+    if (id) {
+      await QueryCollections.findByIdAndUpdate(id, {
+        QueryStatus: "Read",
+      });
+    }
+
+    res.status(200).json({ message: "Mail Sent Successfully ✅" });
   } catch (error) {
-    console.error("Mail Error:", error.message);
-    res.status(500).json({ message: "Mail sending failed ❌" });
+    console.error("Mail Error ❌:", error);
+
+    res.status(500).json({
+      message: "Mail sending failed ❌",
+      error: error.message,
+    });
   }
 };
 
