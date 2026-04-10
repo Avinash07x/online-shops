@@ -1,28 +1,32 @@
 import * as React from "react";
-import AppBar from "@mui/material/AppBar";
-import Box from "@mui/material/Box";
-import Toolbar from "@mui/material/Toolbar";
-import IconButton from "@mui/material/IconButton";
-import Typography from "@mui/material/Typography";
-import Menu from "@mui/material/Menu";
-import MenuIcon from "@mui/icons-material/Menu";
-import Container from "@mui/material/Container";
-import Avatar from "@mui/material/Avatar";
-import Button from "@mui/material/Button";
-import Tooltip from "@mui/material/Tooltip";
-import MenuItem from "@mui/material/MenuItem";
-import AdbIcon from "@mui/icons-material/Adb";
-import { Link, NavLink, useNavigate } from "react-router-dom";
-import Logo from "../assets/logo_ecommerce.png";
-import Badge from "@mui/material/Badge";
+import {
+  AppBar,
+  Box,
+  Toolbar,
+  IconButton,
+  Typography,
+  Menu,
+  Container,
+  Avatar,
+  Button,
+  Tooltip,
+  MenuItem,
+  Badge,
+} from "@mui/material";
 
+import MenuIcon from "@mui/icons-material/Menu";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
+
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
+
+import Logo from "../assets/logo_ecommerce.png";
 
 const pages = [
   { title: "Home", url: "/home" },
   { title: "Collections", url: "/collection" },
 ];
+
 const settings = [{ title: "Profile", url: "/profile" }];
 
 function Navbar() {
@@ -30,117 +34,92 @@ function Navbar() {
 
   const [anchorElNav, setAnchorElNav] = React.useState(null);
   const [anchorElUser, setAnchorElUser] = React.useState(null);
-
-  const handleOpenNavMenu = (event) => {
-    setAnchorElNav(event.currentTarget);
-  };
-  const handleOpenUserMenu = (event) => {
-    setAnchorElUser(event.currentTarget);
-  };
-
-  const handleCloseNavMenu = () => {
-    setAnchorElNav(null);
-  };
-
-  const handleCloseUserMenu = () => {
-    setAnchorElUser(null);
-  };
-
   const [token, setToken] = React.useState(null);
+  const [elevate, setElevate] = React.useState(false);
 
   const cartItems = useSelector((state) => state.Cart.cart);
 
   React.useEffect(() => {
-    const tokens = localStorage.getItem("token");
-    setToken(tokens);
-  }, [navigate]);
+    setToken(localStorage.getItem("token"));
+
+    const handleScroll = () => {
+      setElevate(window.scrollY > 20);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const handleOpenNavMenu = (event) => setAnchorElNav(event.currentTarget);
+  const handleOpenUserMenu = (event) => setAnchorElUser(event.currentTarget);
+
+  const handleCloseNavMenu = () => setAnchorElNav(null);
+  const handleCloseUserMenu = () => setAnchorElUser(null);
 
   return (
-    <AppBar position="static" sx={{ backgroundColor: "black" }}>
+    <AppBar
+      position="sticky"
+      sx={{
+        background: "rgba(0,0,0,0.7)",
+        backdropFilter: "blur(10px)",
+        boxShadow: elevate ? "0 4px 20px rgba(0,0,0,0.6)" : "none",
+        transition: "0.3s",
+      }}
+    >
       <Container maxWidth="xl">
         <Toolbar disableGutters>
-          <Typography
-            variant="h6"
-            noWrap
-            component="a"
-            href="#app-bar-with-responsive-menu"
-            sx={{
-              mr: 2,
-              display: { xs: "none", md: "flex" },
-              fontFamily: "monospace",
-              fontWeight: 700,
-              letterSpacing: ".3rem",
-              color: "inherit",
-              textDecoration: "none",
-            }}
-          >
-            <img src={Logo} alt="" width={"80px"} />
-          </Typography>
 
-          <Box sx={{ flexGrow: 1, display: { xs: "flex", md: "none" } }}>
-            <IconButton
-              size="large"
-              aria-label="account of current user"
-              aria-controls="menu-appbar"
-              aria-haspopup="true"
-              onClick={handleOpenNavMenu}
-              color="inherit"
-            >
+          {/* LOGO */}
+          <Link to="/home">
+            <img
+              src={Logo}
+              alt="logo"
+              style={{ width: "90px" }}
+              className="hover:scale-105 transition duration-300"
+            />
+          </Link>
+
+          {/* MOBILE MENU */}
+          <Box sx={{ flexGrow: 1, display: { xs: "flex", md: "none" }, ml: 2 }}>
+            <IconButton onClick={handleOpenNavMenu} color="inherit">
               <MenuIcon />
             </IconButton>
+
             <Menu
-              id="menu-appbar"
               anchorEl={anchorElNav}
-              anchorOrigin={{
-                vertical: "bottom",
-                horizontal: "left",
-              }}
-              keepMounted
-              transformOrigin={{
-                vertical: "top",
-                horizontal: "left",
-              }}
               open={Boolean(anchorElNav)}
               onClose={handleCloseNavMenu}
-              sx={{
-                display: { xs: "block", md: "none" },
-              }}
             >
               {pages.map((page) => (
                 <MenuItem key={page.title} onClick={handleCloseNavMenu}>
-                  <NavLink to={`${page.url}`}>
-                    <Typography textAlign="center">{page.title}</Typography>
-                  </NavLink>
+                  <NavLink to={page.url}>{page.title}</NavLink>
                 </MenuItem>
               ))}
             </Menu>
           </Box>
 
-          <Typography
-            variant="h5"
-            noWrap
-            component="a"
-            href="#app-bar-with-responsive-menu"
-            sx={{
-              mr: 2,
-              display: { xs: "flex", md: "none" },
-              flexGrow: 1,
-              fontFamily: "monospace",
-              fontWeight: 700,
-              letterSpacing: ".3rem",
-              color: "inherit",
-              textDecoration: "none",
-            }}
-          >
-            <img src={Logo} alt="" width={"80px"} />
-          </Typography>
+          {/* DESKTOP NAV */}
           {token && (
-            <Box sx={{ flexGrow: 1, display: { xs: "none", md: "flex" } }}>
+            <Box sx={{ flexGrow: 1, display: { xs: "none", md: "flex" }, ml: 5 }}>
               {pages.map((page) => (
-                <NavLink to={page.url} key={page.title}>
+                <NavLink
+                  key={page.title}
+                  to={page.url}
+                  style={({ isActive }) => ({
+                    textDecoration: "none",
+                    marginRight: "20px",
+                    color: isActive ? "#ff6a00" : "white",
+                    position: "relative",
+                  })}
+                >
                   <Button
-                    onClick={handleCloseNavMenu}
-                    sx={{ my: 2, color: "white", display: "block" }}
+                    sx={{
+                      color: "inherit",
+                      fontWeight: "500",
+                      "&:hover": {
+                        color: "#ff6a00",
+                      },
+                    }}
                   >
                     {page.title}
                   </Button>
@@ -149,56 +128,78 @@ function Navbar() {
             </Box>
           )}
 
-          {token && (
-            <Link to={"/cart"}>
-              <Badge
-                color="secondary"
-                badgeContent={cartItems.length === 0 ? "0" : cartItems.length}
-                sx={{ marginRight: "20px" }}
-              >
-                <ShoppingCartIcon />
-              </Badge>
-            </Link>
-          )}
+          {/* RIGHT SIDE */}
+          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
 
-          {token && (
-            <Box sx={{ flexGrow: 0 }}>
-              <Tooltip title="Open settings">
-                <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
-                  <Avatar alt="Remy Sharp" src="/static/images/avatar/2.jpg" />
-                </IconButton>
-              </Tooltip>
-              <Menu
-                sx={{ mt: "45px" }}
-                id="menu-appbar"
-                anchorEl={anchorElUser}
-                anchorOrigin={{
-                  vertical: "top",
-                  horizontal: "right",
-                }}
-                keepMounted
-                transformOrigin={{
-                  vertical: "top",
-                  horizontal: "right",
-                }}
-                open={Boolean(anchorElUser)}
-                onClose={handleCloseUserMenu}
-              >
-                {settings.map((setting) => (
-                  <MenuItem key={setting.title} onClick={handleCloseUserMenu}>
-                    <Link to={`${setting.url}`}>
-                      <Typography textAlign="center">
-                        {setting.title}
-                      </Typography>
-                    </Link>
+            {/* CART */}
+            {token && (
+              <Link to="/cart">
+                <Badge
+                  badgeContent={cartItems.length}
+                  color="error"
+                  sx={{
+                    "& .MuiBadge-badge": {
+                      animation: "pulse 5s infinite",
+                    },
+                  }}
+                >
+                  <ShoppingCartIcon fontSize="large" />
+                </Badge>
+              </Link>
+            )}
+
+            {/* USER */}
+            {token && (
+              <Box>
+                <Tooltip title="Account">
+                  <IconButton onClick={handleOpenUserMenu}>
+                    <Avatar
+                      sx={{
+                        bgcolor: "#ff6a00",
+                        transition: "0.3s",
+                        "&:hover": { transform: "scale(1.1)" },
+                      }}
+                    />
+                  </IconButton>
+                </Tooltip>
+
+                <Menu
+                  anchorEl={anchorElUser}
+                  open={Boolean(anchorElUser)}
+                  onClose={handleCloseUserMenu}
+                >
+                  {settings.map((setting) => (
+                    <MenuItem key={setting.title} onClick={handleCloseUserMenu}>
+                      <Link to={setting.url}>{setting.title}</Link>
+                    </MenuItem>
+                  ))}
+                  <MenuItem
+                    onClick={() => {
+                      localStorage.removeItem("token");
+                      navigate("/");
+                    }}
+                  >
+                    Logout
                   </MenuItem>
-                ))}
-              </Menu>
-            </Box>
-          )}
+                </Menu>
+              </Box>
+            )}
+          </Box>
         </Toolbar>
       </Container>
+
+      {/* 🔥 Animation CSS */}
+      <style>
+        {`
+          @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+          }
+        `}
+      </style>
     </AppBar>
   );
 }
+
 export default Navbar;

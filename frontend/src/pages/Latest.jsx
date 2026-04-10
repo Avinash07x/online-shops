@@ -18,34 +18,45 @@ const Latest = () => {
     <div className="min-h-40 bg-gray-100 p-6">
       <Title text_one={"Latest"} text_two={"Collections"} />
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <div className="md:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        
+        {latest.map((items) => (
+          <Link
+            key={items._id}
+            to={`/singlecollection/${items._id}`}
+            className="h-full"
+          >
+            <div className="bg-white rounded-xl shadow p-4 flex flex-col h-full">
 
-          {latest.map((items) => (
-            <Link
-              key={items._id}   // ✅ FIX: key added here
-              to={`/singlecollection/${items._id}`}
-            >
-              <div className="bg-white rounded-xl shadow p-4">
+              {/* Image */}
+              <div className="w-full h-84 overflow-hidden rounded-md">
                 <img
                   src={`/uploads/${items.ProductImage}`}
                   alt={items.ProductName}
-                  className="w-full h-auto object-fill rounded-md mb-3"
+                  className="w-full h-full object-cover"
                 />
-                <h3 className="text-lg font-semibold">
+              </div>
+
+              {/* Content */}
+              <div className="flex flex-col flex-grow mt-3">
+                <h3 className="text-lg font-semibold line-clamp-1">
                   {items.ProductName}
                 </h3>
-                <p className="text-gray-600">
+
+                <p className="text-gray-600 line-clamp-2">
                   {items.ProductDescription}
                 </p>
-                <p className="text-blue-600 font-bold mt-2">
+
+                {/* Price at bottom */}
+                <p className="text-blue-600 font-bold mt-auto">
                   ₹ {items.ProductPrice}
                 </p>
               </div>
-            </Link>
-          ))}
 
-        </div>
+            </div>
+          </Link>
+        ))}
+
       </div>
     </div>
   );

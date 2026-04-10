@@ -71,9 +71,10 @@ const Collection = () => {
         style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
-          gap: "1px",
-          background: "#e0dfd8",
-          padding: "1px",
+          gap: "5px",
+          background: "#f9f8f6",
+          padding: "2px",
+          margin: "10px",
         }}
       >
         {sorted.length === 0 ? (

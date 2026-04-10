@@ -19,8 +19,8 @@ const BestSeller = () => {
     <div>
       <div className="min-h-40 bg-gray-100 p-6">
         <Title text_one={"Best"} text_two={"Seller"} />
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <div className="md:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+          <div className="md:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {best.map((items) => (
               <Link key={items._id} to={`/singlecollection/${items._id}`}>
                 <div className="bg-white rounded-xl shadow p-4">

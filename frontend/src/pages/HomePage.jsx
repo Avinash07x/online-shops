@@ -58,8 +58,8 @@ const HomePage = () => {
   return (
     <div>
       <Hero />
-      <Latest />
       <BestSeller />
+      <Latest />
       <Policy />
       <Query />
     </div>
